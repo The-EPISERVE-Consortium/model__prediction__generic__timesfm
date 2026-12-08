@@ -36,7 +36,7 @@ the nearest value. Needs ≥ `history_length + prediction_offset` rows.
 
 ## Config
 
-Parameters are declared in [`fdo.json`](fdo.json), the model card (see
+Parameters are declared in [`model-card.json`](model-card.json), the model card (see
 *Model card* below): `episerve:parameters` is a JSON Schema of `config.json` —
 the source of truth for names, types, whether each is required, defaults and
 bounds. `src/config_schema.py` reads it, and `src/run.py` checks `config.json`
@@ -53,21 +53,21 @@ listed as `rules` in the card) are checked once the data loads.
 docker run --rm -v $(pwd)/work/input:/work/input <image> --check-config
 ```
 
-Checks `config.json` against `fdo.json` and exits `0` (`config.json OK`) or `1`
+Checks `config.json` against `model-card.json` and exits `0` (`config.json OK`) or `1`
 (`ERROR:` lines); reads no data, loads no weights. Locally:
 `WORK_DIR=./work python src/run.py --check-config`.
 
 ## Model card
 
-[`fdo.json`](fdo.json) is the model card, following the EPISERVE
+[`model-card.json`](model-card.json) is the model card, following the EPISERVE
 [model-card v1 spec](https://github.com/The-EPISERVE-Consortium/episerve_specs/blob/main/src/episerve_specs/specs/model_card/README.md):
 parameters (`episerve:parameters`, a JSON Schema of `config.json`), input and
 output files with their columns, resources and documentation. CI checks it
 (job `model-card`); locally:
 
 ```bash
-pip install "git+https://github.com/The-EPISERVE-Consortium/episerve_specs@v0.9.0"
-episerve-validate fdo.json
+pip install "git+https://github.com/The-EPISERVE-Consortium/episerve_specs@v0.18.2"
+episerve-validate model-card.json
 ```
 
 The platform reads the card from this repository: the sync flow stores its
