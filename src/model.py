@@ -1,4 +1,5 @@
 from datetime import date
+import re
 
 import numpy as np
 import pandas as pd
@@ -77,8 +78,11 @@ def _validate_uniform_step(diffs: pd.Series, kind: str) -> None:
         raise ValueError(f"{kind} x values must have a uniform step")
 
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?")
+
+
 def _coerce_datetime_like_x(x_series: pd.Series) -> pd.Series:
-    """Convert object x values to datetime when they are datetime-like objects.
+    """Convert object or string x values to datetime when they are datetime-like objects or ISO date strings.
 
     Args:
         x_series: Observed x-axis values.
@@ -89,12 +93,17 @@ def _coerce_datetime_like_x(x_series: pd.Series) -> pd.Series:
     """
     if pd.api.types.is_datetime64_any_dtype(x_series):
         return x_series
-    if not pd.api.types.is_object_dtype(x_series):
+    if not (pd.api.types.is_object_dtype(x_series) or pd.api.types.is_string_dtype(x_series)):
         return x_series
 
     values = x_series.dropna()
     if values.empty:
         return x_series
+
+    # ISO dates stored as text (e.g. "2025-10-31", as many source files have them) are dates: the forecast then
+    # gets dates too, not row positions. ISO weeks ("2022-W05") and other strings stay strings.
+    if values.map(lambda value: isinstance(value, str) and _ISO_DATE.fullmatch(value) is not None).all():
+        return pd.to_datetime(x_series, format="ISO8601")
 
     datetime_types = (date, np.datetime64, pd.Timestamp)
     if values.map(lambda value: isinstance(value, datetime_types)).all():
@@ -342,6 +351,7 @@ def predict(x_series: pd.Series, y_series: pd.Series, prediction_length: int) ->
         .to_numpy(dtype=np.float64)
     )
 
+    x_series = _coerce_datetime_like_x(x_series)
     is_string_x = (
         pd.api.types.is_string_dtype(x_series)
         or pd.api.types.is_object_dtype(x_series)

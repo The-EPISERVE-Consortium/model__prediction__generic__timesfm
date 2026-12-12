@@ -91,7 +91,7 @@
       "columns": [
         { "nameFrom": { "inputRole": "time" }, "role": "time" },
         { "name": "x_auto_converted", "role": "other", "type": "integer", "required": false,
-          "description": "Only when the x column holds strings (e.g. ISO weeks): the step's row position." },
+          "description": "Only when the x column holds strings other than ISO dates (e.g. ISO weeks): the step's row position." },
         { "nameFrom": { "inputRole": "target" }, "role": "point", "type": "number",
           "description": "TimesFM point forecast." },
         { "nameFrom": { "inputRole": "target", "suffix": "_q10" }, "role": "quantile", "level": 0.1, "type": "number" },

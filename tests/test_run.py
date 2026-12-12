@@ -406,3 +406,27 @@ def test_model_runtime_error_exits_cleanly_without_traceback(tmp_path):
     assert result.returncode == 1
     assert "ERROR: model failed" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def test_iso_date_strings_are_dates_and_the_forecast_gets_dates(tmp_path):
+    """Verify text dates (as many source files store them) give dated predictions, not row positions."""
+    work_dir = tmp_path / "work"
+    input_dir = work_dir / "input"
+    input_dir.mkdir(parents=True)
+    pd.DataFrame(
+        {
+            "Meldedatum": [f"2025-10-{d:02d}" for d in range(25, 32)],
+            "cases": [10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0],
+        }
+    ).to_parquet(input_dir / "input.parquet")
+
+    result = _run_with_config(
+        tmp_path,
+        {"history_length": 7, "prediction_length": 2},
+        work_dir=work_dir,
+    )
+
+    assert result.returncode == 0, result.stderr
+    output = pd.read_csv(work_dir / "output" / "predictions.tsv", sep="\t", dtype=str)
+    assert list(output["Meldedatum"]) == ["2025-11-01", "2025-11-02"]
+    assert "x_auto_converted" not in output.columns

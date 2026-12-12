@@ -18,7 +18,8 @@ exactly two columns — x (first) and y (second) — and forecasts y with
 **x column**, by dtype:
 
 - **datetime / numeric / timedelta** — unique, monotonic, evenly spaced; future x is extrapolated from that step.
-- **string** — unique and monotonic, taken as-is (no sorting or date parsing). The output x column becomes integer positions and an `x_auto_converted` column is added: **1-indexed absolute row positions** in the input, so forecast step *i* is input row `end_of_history + i` and lines up with the source rows even with `prediction_offset` or a truncated history.
+- **ISO date strings** (`2025-10-31`, also with a time) — read as datetime, so the forecast gets dates as well.
+- **other strings** (e.g. ISO weeks) — unique and monotonic, taken as-is (no sorting or date parsing). The output x column becomes integer positions and an `x_auto_converted` column is added: **1-indexed absolute row positions** in the input, so forecast step *i* is input row `end_of_history + i` and lines up with the source rows even with `prediction_offset` or a truncated history.
 
 **y column** — the series to forecast. Interior NaN gaps of ≤ 8 rows are
 interpolated; longer ones are rejected. Leading/trailing NaN runs are filled from
