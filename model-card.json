@@ -13,6 +13,7 @@
   "operatingSystem": "Linux",
   "runtimePlatform": "Docker",
   "author": { "@type": "Organization", "name": "EPISERVE Consortium" },
+  "license": "Apache-2.0",
 
   "episerve:task": {
     "type": "forecast",
@@ -101,8 +102,11 @@
   ],
 
   "episerve:resources": {
+    "cpu": "2",
+    "memory": "3Gi",
     "gpu": 0,
-    "network": true
+    "network": true,
+    "typicalRuntimeSeconds": 150
   },
 
   "episerve:documentation": {
